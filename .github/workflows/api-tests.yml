@@ -1,0 +1,36 @@
+name: API Tests (Playwright)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run dockerized API tests
+        run: docker compose up --build --abort-on-container-exit
+
+      - name: Collect reports
+        if: always()
+        run: |
+          mkdir -p artifacts
+          cp -r playwright-report artifacts/playwright-report || true
+          cp results.xml artifacts/results.xml || true
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-api-test-report
+          path: artifacts
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v

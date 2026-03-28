@@ -1,0 +1,18 @@
+services:
+  api:
+    build:
+      context: ./my-api
+    ports:
+      - "3000:3000"
+
+  tests:
+    image: node:20-slim
+    depends_on:
+      - api
+    working_dir: /app
+    environment:
+      - API_BASE=http://api:3000
+      - CI=true
+    volumes:
+      - .:/app:rw
+    command: /bin/sh run-tests.sh
